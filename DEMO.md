@@ -183,6 +183,100 @@ Page **Modèle et résultats**.
 > « Le modèle déployé est scikit-learn. Spark sert à l'étude du
 > passage à l'échelle. »
 
+## Annexe : lire chaque visualisation Kibana
+
+Chaque panneau est un graphique construit sur un index
+Elasticsearch (une table de données).
+
+### Les quatre compteurs du haut
+
+**Flux analysés** (60 000).
+Nombre de lignes de l'index des prédictions : le jeu de test.
+
+**Part de flux malveillants** (60,7 %).
+Proportion de vraies attaques dans ces flux.
+
+**Attaques détectées** (99,96 %).
+Attaques signalées, rapportées à toutes les vraies attaques.
+C'est le rappel : 36 410 sur 36 426.
+
+**Fiabilité des alertes** (99,99 %).
+Parmi les flux au niveau *Alerte*, part qui sont vraiment
+des attaques.
+
+### Répartition des données
+
+**Flux par type d'attaque.**
+Barres par type, colorées selon la vraie nature (normal ou
+attaque). Montre que le jeu est déséquilibré : beaucoup de
+trafic normal et de UDPFlood, très peu d'ICMPFlood.
+
+**Protocoles par type d'attaque.**
+Quel protocole (UDP, TCP, ICMP…) utilise chaque type de flux.
+
+### Qualité du modèle
+
+**Niveau d'alerte selon la nature réelle.**
+Trois barres : Suspect, Alerte, Normal. Les couleurs donnent
+la vraie nature. *Alerte* ne contient presque que des
+attaques ; *Normal* ne contient que du trafic normal ;
+*Suspect* mélange les deux (UDP à confirmer).
+
+**Matrice de confusion.**
+Lignes = réalité, colonnes = prédiction. Plus la case est
+foncée, plus elle contient de flux (la couleur ne dit pas
+« bon » ou « mauvais »).
+Cases utiles : 36 410 attaques détectées, 16 manquées,
+13 780 trafic normal signalé, 9 794 normal reconnu.
+
+**Erreurs par type d'attaque.**
+Ne montre que les flux mal classés. FP : trafic normal signalé
+à tort ; FN : attaque manquée. Les erreurs viennent presque
+toutes du trafic normal de type UDP.
+
+### Passage à l'échelle
+
+**Temps d'entraînement** et **Mémoire maximale.**
+Comparaison scikit-learn / Spark de 1 à 39 millions de lignes
+(mesures faites sur un autre PC). Lire : à 1 million,
+scikit-learn est plus rapide ; à partir de 5 millions, Spark
+l'est ; à 39 millions, scikit-learn n'a pas de barre (arrêté
+faute de mémoire) alors que Spark termine.
+
+### Données et sélection de variables
+
+**Offset médian par type d'attaque.**
+Valeur médiane de la position dans le fichier de capture.
+Elle diffère fortement d'un type à l'autre : c'est pourquoi
+cette variable est écartée du modèle.
+
+**TTL de la source** et **Taille moyenne des paquets.**
+Compare, par type d'attaque, les flux réels et les flux
+générés par le GAN. Des barres de même hauteur indiquent un
+GAN fidèle sur cette variable.
+
+### Supervision en direct
+
+**Prédictions faites dans l'interface.**
+Un compteur et un graphique alimentés par l'interface
+Streamlit. Se mettent à jour toutes les 10 secondes. Vides
+tant qu'aucune prédiction n'a été faite.
+
+## Annexe : les scripts PowerShell
+
+**`installer_elastic.ps1`** : installe Elasticsearch et Kibana
+(une seule fois).
+
+**`demarrer_elastic.ps1`** : les démarre et attend qu'ils
+répondent (environ 9 minutes).
+
+**`arreter_elastic.ps1`** : les arrête, sans toucher aux
+autres programmes.
+
+**`lancer_plateforme.ps1`** : tout enchaîner le jour de la
+démonstration (démarrage, chargement des données, tableau de
+bord, interface).
+
 ## Questions probables
 
 **Quel modèle fait les prédictions ?**

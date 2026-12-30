@@ -236,6 +236,33 @@ Une fois l'installation faite (7.2 et 7.4) :
 .\lancer_plateforme.ps1
 ```
 
+### 7.5 bis Rôle des scripts PowerShell
+
+**`elastic/installer_elastic.ps1`** (une seule fois)
+- Télécharge Elasticsearch et Kibana 9.5.9.
+- Vérifie l'empreinte SHA-512 de chaque archive.
+- Extrait dans `C:\elastic` et applique la configuration
+  du dossier `elastic/config/`.
+
+**`elastic/demarrer_elastic.ps1`**
+- Lance Elasticsearch, attend qu'il réponde.
+- Lance Kibana (environ 9 minutes), attend qu'il réponde.
+- Note les numéros de processus dans `C:\elastic\pids.txt`.
+
+**`elastic/arreter_elastic.ps1`**
+- Arrête uniquement les processus notés dans `pids.txt`.
+- Ne touche à aucun autre programme.
+
+**`lancer_plateforme.ps1`**
+- Enchaîne : démarrage, indexation, création du tableau
+  de bord, ouverture du navigateur, lancement de l'interface.
+- À utiliser le jour de la démonstration.
+
+Scripts Python associés :
+
+- `elastic/indexer.py` : remplit Elasticsearch.
+- `elastic/kibana_setup.py` : crée le tableau de bord.
+
 ### 7.6 Vérifier l'installation
 
 ```powershell
