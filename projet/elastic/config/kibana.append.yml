@@ -1,0 +1,7 @@
+
+# --- Configuration du projet Big Data 3TEL ---
+server.host: "127.0.0.1"
+server.port: 5601
+elasticsearch.hosts: ["http://127.0.0.1:9200"]
+telemetry.optIn: false
+telemetry.allowChangingOptInStatus: false

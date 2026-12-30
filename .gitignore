@@ -1,0 +1,22 @@
+# Environnements Python
+venv/
+venv_gan/
+projet/venv/
+projet/venv_gan/
+__pycache__/
+.ipynb_checkpoints/
+*.pyc
+
+# Données et documents non redistribuables / trop gros
+Combined.csv
+*.pdf
+
+# Brouillons abandonnés et doublons
+projet/w4_brouillon/
+projet/*_w3.*
+projet/rf_binaire.joblib
+projet/rf_sans_offset.joblib
+
+# Fichiers locaux
+.claude/
+*.log

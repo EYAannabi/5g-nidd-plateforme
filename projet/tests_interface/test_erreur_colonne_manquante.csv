@@ -1,0 +1,4 @@
+Dur,RunTime,Mean,Sum,Min,Max,Proto,sTos,dTos,sDSb,dDSb,dTtl,sHops,dHops,Cause,TotPkts,SrcPkts,DstPkts,TotBytes,SrcBytes,DstBytes,Offset,sMeanPktSz,dMeanPktSz,Load,SrcLoad,DstLoad,Loss,SrcLoss,DstLoss,pLoss,SrcGap,DstGap,Rate,SrcRate,DstRate,State,SrcWin,DstWin,SrcTCPBase,DstTCPBase,TcpRtt,SynAck,AckDat
+0.0,0.0,0.0,0.0,0.0,0.0,udp,0.0,,cs0,missing,,7.0,,Start,1,1,0,74,74,0,5008804,74.0,0.0,0.0,0.0,0.0,0,0,0,0.0,,,0.0,0.0,0.0,INT,,,,,0.0,0.0,0.0
+4.985297,4.985297,4.985297,4.985297,4.985297,4.985297,udp,0.0,0.0,cs0,cs0,64.0,11.0,0.0,Status,153,131,22,176789,172110,4679,226728,1313.816772,212.681824,281249.4375,274081.1563,7168.278809,0,0,0,0.0,,,30.489656,26.076679,4.212387,CON,,,,,0.0,0.0,0.0
+0.0,0.0,0.0,0.0,0.0,0.0,tcp,0.0,,cs0,missing,,1.0,,Start,1,1,0,74,74,0,363716,74.0,0.0,0.0,0.0,0.0,0,0,0,0.0,0.0,0.0,0.0,0.0,0.0,REQ,0.0,,1763062780.0,,0.0,0.0,0.0

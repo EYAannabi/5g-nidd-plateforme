@@ -1,0 +1,6 @@
+,valeur
+AUC réel contre synthétique,1.0
+F1 binaire TRTR,0.8251
+F1 binaire TSTR,0.8082
+F1 macro sans augmentation,0.924
+F1 macro avec CTGAN,0.9241
