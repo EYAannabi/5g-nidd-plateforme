@@ -1,6 +1,10 @@
-"""Entraîne le modèle officiel (HistGradientBoosting 9 classes, sans Offset) et l'enregistre
-dans interface/modele_final.joblib. Même échantillon et même découpage que la semaine 1.
-Utilisation (depuis le dossier projet) :  python entrainer_modele_final.py   (Combined.csv attendu dans le dossier parent)
+"""Entraîne le modèle déployé (HistGradientBoosting 9 classes, sans Offset) et l'enregistre dans
+interface/modele_final.joblib.
+
+Données : tout Combined.csv (dédoublonné) sauf les 60 000 flux du jeu de test de la semaine 1
+(même échantillon et même découpage que le notebook). Choix du modèle sur une validation prélevée
+dans l'entraînement ; le jeu de test n'est utilisé que pour l'évaluation finale.
+Utilisation (depuis le dossier projet) :  python entrainer_modele_final.py  (≈ 2 minutes)
 """
 import time, joblib, numpy as np, pandas as pd
 from sklearn.model_selection import train_test_split
@@ -8,7 +12,7 @@ from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import StandardScaler, OneHotEncoder
-from sklearn.ensemble import RandomForestClassifier, HistGradientBoostingClassifier, ExtraTreesClassifier
+from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.metrics import f1_score, roc_auc_score, recall_score, precision_score
 
 SEED = 42
@@ -36,13 +40,22 @@ def prep():
     return ColumnTransformer([('num', Pipeline([('i', SimpleImputer(strategy='constant', fill_value=-1)),
                                                 ('s', StandardScaler())]), num),
                               ('cat', OneHotEncoder(handle_unknown='ignore'), cat)])
-
-# Choix du modèle : comparé à 4 autres sur une validation prise dans l'entraînement (voir README),
-# puis évalué une seule fois sur le jeu de test.
-p = Pipeline([('prep', prep()),
-              ('clf', HistGradientBoostingClassifier(max_iter=150, learning_rate=0.1, class_weight='balanced', random_state=SEED))])
-t0 = time.time(); p.fit(X.loc[itr], ym.loc[itr]); print(f'entraînement : {time.time() - t0:.0f} s')
-pr = p.predict_proba(X.loc[ite]); cl = list(p.classes_)
-proba = 1 - pr[:, cl.index('Benign')]; h = (proba >= .5).astype(int); yt = yb.loc[ite]
-print(f'F1 {f1_score(yt, h):.4f}  AUC {roc_auc_score(yt, proba):.4f}  précision {precision_score(yt, h):.3f}  rappel {recall_score(yt, h):.3f}')
-joblib.dump(p, 'interface/modele_final.joblib', compress=3)
+tout = X.index.difference(ite)
+tr_all, va = train_test_split(tout, test_size=0.05, stratify=ym.loc[tout], random_state=SEED)
+print('train', len(tr_all), 'val', len(va), 'test', len(ite), flush=True)
+def go(nom, clf, tr):
+    p = Pipeline([('prep', prep()), ('clf', clf)])
+    t0 = time.time(); p.fit(X.loc[tr], ym.loc[tr]); dt = time.time() - t0
+    cl = list(p.classes_)
+    out = []
+    for idx in (va, ite):
+        pr = p.predict_proba(X.loc[idx]); pa = 1 - pr[:, cl.index('Benign')]
+        yt = yb.loc[idx]; h = pa >= .5
+        out.append((f1_score(yt, h), roc_auc_score(yt, pa), precision_score(yt, h), recall_score(yt, h)))
+    print(f'{nom:<40} val F1 {out[0][0]:.4f} | test F1 {out[1][0]:.4f} AUC {out[1][1]:.4f} P {out[1][2]:.3f} R {out[1][3]:.3f} ({dt:.0f}s)', flush=True)
+    return p, out
+HG = lambda **k: HistGradientBoostingClassifier(random_state=SEED, **k)
+HG = lambda **k: HistGradientBoostingClassifier(random_state=SEED, **k)
+modele, (val, test) = go('HistGradientBoosting 300 it., 63 feuilles', HG(max_iter=300, max_leaf_nodes=63, learning_rate=0.1), tr_all)
+joblib.dump(modele, 'interface/modele_final.joblib', compress=3)
+print('modèle enregistré : interface/modele_final.joblib')

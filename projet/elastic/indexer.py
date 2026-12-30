@@ -6,6 +6,7 @@ Utilisation (depuis le dossier projet, environnement venv activé) :
 Index créés (supprimés puis recréés à chaque exécution) :
     nidd-predictions   60 000 flux du jeu de test + prédictions du modèle officiel (sans Offset)
     nidd-resultats     comparaison scikit-learn / Spark (semaine 3)
+    nidd-benchmark     passage à l'échelle scikit-learn / Spark (de 1 à 39 millions de lignes)
     nidd-synthetique   flux réels et flux générés par le GAN
     nidd-interface     (vide) historique des prédictions faites dans l'interface
 """
@@ -21,7 +22,7 @@ from elasticsearch import Elasticsearch, helpers
 PROJET = Path(__file__).resolve().parent.parent
 CAT = ["Proto", "State", "Cause", "sDSb", "dDSb"]
 KEYWORDS = CAT + ["label_reel", "label_predit", "attack_type", "source", "modele", "moteur",
-                  "prediction", "type_predit", "resultat", "correct"]
+                  "prediction", "type_predit", "resultat", "correct", "taille", "statut", "niveau"]
 
 
 def mapping(df):
@@ -67,8 +68,11 @@ def scorer(modele, d):
     X[CAT] = X[CAT].fillna("missing").astype(str)
     pr = modele.predict_proba(X)               # modèle à 9 classes (Benign + 8 attaques)
     cl = list(modele.classes_)
-    p = 1 - pr[:, cl.index("Benign")]          # probabilité d'attaque = 1 - P(Benign)
-    return p, np.where(p >= 0.5, "Malicious", "Benign"), np.array(cl)[pr.argmax(axis=1)]
+    i0 = cl.index("Benign")
+    p = 1 - pr[:, i0]                          # probabilité d'attaque = 1 - P(Benign)
+    att = np.delete(pr, i0, axis=1)            # type d'attaque le plus probable (hors Benign)
+    type_att = np.delete(np.array(cl), i0)[att.argmax(axis=1)]
+    return p, np.where(p >= 0.5, "Malicious", "Benign"), type_att
 
 
 def main():
@@ -84,6 +88,9 @@ def main():
     d = d.rename(columns={"Unnamed: 0": "id_flux"})
     modele = joblib.load(PROJET / "interface" / "modele_final.joblib")
     d["proba_attaque"], d["prediction"], d["type_predit"] = scorer(modele, d)
+    # niveau d'alerte : UDPFlood est difficile à séparer du trafic normal, donc « à confirmer »
+    d["niveau"] = np.select([d["prediction"] == "Benign", d["type_predit"] == "UDPFlood"],
+                            ["Normal", "Suspect (UDP à confirmer)"], default="Alerte")
     d["resultat"] = verdict(d["label_reel"].values, d["prediction"].values)   # VP / VN / FP / FN
     d["correct"] = np.where(d["prediction"] == d["label_reel"], "oui", "non")
     d = d.drop(columns=["label_predit"], errors="ignore")
@@ -98,6 +105,10 @@ def main():
         "Temps prédiction (s)": "temps_prediction_s"})
     r.columns = [c.lower().replace("-", "_") for c in r.columns]
     envoyer(es, "nidd-resultats", r)
+
+    # ---- 2b. passage à l'échelle (benchmark réalisé sur un autre PC) -----------------
+    b = pd.read_csv(PROJET / "interface" / "donnees" / "benchmark_spark.csv", dtype={"taille": str})
+    envoyer(es, "nidd-benchmark", b)
 
     # ---- 3. flux réels et synthétiques ------------------------------------------
     s = pd.read_csv(PROJET / "donnees_synthetiques" / "flux_synthetiques.csv",
@@ -118,6 +129,7 @@ def main():
                       mappings={"properties": {"@timestamp": {"type": "date"},
                                                "modele": {"type": "keyword"},
                                                "type_predit": {"type": "keyword"},
+                                               "niveau": {"type": "keyword"},
                                                "prediction": {"type": "keyword"},
                                                "proba_attaque": {"type": "float"},
                                                "source": {"type": "keyword"},

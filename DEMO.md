@@ -1,124 +1,226 @@
-# Démonstration de la plateforme (≈ 10 minutes)
+# Démonstration (≈ 12 minutes)
 
-**L'idée en une phrase :** un opérateur 5G reçoit du trafic ; la plateforme dit si chaque flux est malveillant, garde la trace de chaque décision, et un tableau de bord permet de tout superviser.
+**Message de la démo.**
+Un flux réseau arrive, la plateforme dit s'il est malveillant,
+garde la trace de la décision, et un tableau de bord
+permet de superviser l'ensemble.
 
-**Le parcours :** 6 étapes, toujours dans le même ordre : *comprendre → tester un flux → tester un fichier → voir la trace → superviser → être honnête sur les limites.*
+**Plan.**
 
-## Avant la démo (15 minutes avant)
+1. Accueil
+2. Analyser un flux
+3. Analyser un fichier
+4. Surveillance
+5. Tableau de bord Kibana
+6. Modèle et passage à l'échelle
 
-1. Fermer Jupyter et tout Spark (ils prennent la mémoire dont Elasticsearch a besoin).
-2. Dans PowerShell :
+## Préparation (15 minutes avant)
+
+1. Fermer Jupyter et Spark (mémoire).
+2. Lancer :
    ```powershell
    cd "C:\Users\MSI\Desktop\3ATEL\BIG data\projet"
    .\lancer_plateforme.ps1
    ```
-   Compter environ 9 minutes. L'interface s'ouvre sur http://localhost:8501 et Kibana sur http://localhost:5601.
-3. Si Kibana affiche une fenêtre « Vos données ne sont pas sécurisées » : cliquer **Rejeter**.
-4. Garder deux onglets ouverts : l'interface (8501) et le tableau de bord Kibana (5601).
+3. Attendre environ 9 minutes. L'interface s'ouvre sur
+   http://localhost:8501, Kibana sur http://localhost:5601.
+4. Dans Kibana, si une fenêtre « sécurité » apparaît :
+   **Rejeter**.
+5. Garder deux onglets : l'interface et le tableau de bord.
 
-## Étape 1 : Comprendre (1 min), page « Accueil »
+## 1. Accueil (1 min)
 
 ![Accueil](docs/captures/01_accueil.png)
 
-**À dire :** « Voici la chaîne complète : les données 5G-NIDD, l'apprentissage avec scikit-learn et Spark, cette interface, puis Elasticsearch et Kibana pour la supervision. Les deux voyants verts montrent que les services tournent. Le modèle détecte 94 % des attaques. »
+> **À dire.**
+> « Voici la chaîne complète : données, apprentissage,
+> interface, stockage Elasticsearch, supervision Kibana. »
+>
+> « Les deux voyants verts indiquent que les services
+> tournent. »
+>
+> « Le modèle détecte 99,96 % des attaques du jeu de test. »
 
-## Étape 2 : Tester un flux (2 min), page « Analyser un flux »
+## 2. Analyser un flux (2 min)
 
-**Cas 1 : une attaque.** Choisir **HTTPFlood n°1**, cliquer **Prédire**.
+Page **Analyser un flux**.
+
+**Cas 1.** Exemple **HTTPFlood n°1**, bouton **Prédire**.
 
 ![Alerte](docs/captures/02_flux_alerte.png)
 
-**À dire :** « Le modèle donne une probabilité d'attaque proche de 100 % et reconnaît le type : HTTPFlood. »
+> **À dire.**
+> « Niveau Alerte : probabilité d'attaque de 97 %.
+> Le modèle donne aussi le type : HTTPFlood. »
 
-**Cas 2 : un flux normal.** Choisir **Benign n°2**, cliquer **Prédire**.
+**Cas 2.** Exemple **Benign n°2**, bouton **Prédire**.
 
 ![Normal](docs/captures/03_flux_normal.png)
 
-**À dire :** « Ici la probabilité est proche de 0 % : trafic normal. L'utilisateur peut aussi modifier les valeurs lui-même, par exemple `sTtl`, et relancer. »
+> **À dire.**
+> « Flux normal : probabilité d'attaque de 5 %. »
+>
+> « On peut aussi modifier les valeurs (par exemple `sTtl`)
+> et relancer. »
 
-*À éviter en direct, sauf pour montrer les limites : Benign n°1 (fausse alarme à 60 %) et les exemples UDPFlood (60 %, à la limite).*
+**Cas 3.** Exemple **UDPFlood n°1**, bouton **Prédire**.
 
-## Étape 3 : Tester un fichier (2 min), page « Analyser un fichier »
+> **À dire.**
+> « Niveau Suspect : le trafic UDP est signalé *à confirmer*.
+> Certaines attaques UDPFlood ressemblent à du trafic UDP
+> normal ; le modèle le dit plutôt que de trancher à tort. »
 
+## 3. Analyser un fichier (2 min)
+
+Page **Analyser un fichier**.
 Télécharger « 45 flux réels », puis le charger.
 
-![Résultats du fichier](docs/captures/04_fichier_resultats.png)
+![Fichier](docs/captures/04_fichier_resultats.png)
 
-**À dire :** « 45 flux analysés d'un coup : 41 alertes, 42 verdicts corrects sur 45 (93 %). On peut télécharger les résultats. »
+> **À dire.**
+> « 45 flux analysés d'un coup : 35 alertes, 7 suspects,
+> et 95,6 % de verdicts corrects. »
+>
+> « Le graphique donne les types d'attaques détectés.
+> Le fichier de résultats se télécharge. »
 
-*Variante GAN :* charger « 180 flux synthétiques » : seulement 118 verdicts corrects sur 180 (66 %). **À dire :** « Les données générées par le GAN servent à tester la plateforme, mais elles sont moins bien classées que les vraies : on ne peut pas remplacer les vraies données. »
+## 4. Surveillance (1 min)
 
-## Étape 4 : Voir la trace (2 min), page « Surveillance »
+Page **Surveillance**.
 
 ![Surveillance](docs/captures/05_surveillance.png)
 
-**À dire :** « Chaque prédiction des étapes 2 et 3 a été enregistrée dans Elasticsearch. Ce tableau est lu directement depuis Elasticsearch, pas depuis l'interface. »
+> **À dire.**
+> « Les prédictions précédentes ont été enregistrées dans
+> Elasticsearch. Ce tableau est lu directement depuis
+> Elasticsearch, pas depuis l'interface. »
 
-## Étape 5 : Superviser (3 min), Kibana
+## 5. Tableau de bord Kibana (4 min)
 
-### 5a. Les résultats du modèle (haut du tableau de bord)
+### 5a. Résultats du modèle
 
-![Résultats du modèle](docs/captures/09_dashboard_resultats.png)
+![Résultats](docs/captures/09_dashboard_resultats.png)
 
-**À dire, de gauche à droite :**
-- « **60 000 flux** de test, dont **60,7 %** sont de vraies attaques. »
-- « **93,8 % des attaques sont détectées** : c'est le chiffre le plus important pour un système de sécurité. »
-- « L'exactitude globale est de **76,8 %** : elle est plus basse parce que le modèle se trompe beaucoup sur le trafic normal. »
-- « La **matrice de confusion** résume tout : 34 161 attaques bien détectées, 11 927 flux normaux bien reconnus, **2 265 attaques manquées** et **11 647 fausses alarmes**. Le modèle préfère se tromper dans le sens de la prudence. »
-- « Le graphique de gauche montre les classes : beaucoup de trafic normal et de UDPFlood, très peu d'ICMPFlood. »
+> **À dire, de gauche à droite.**
+> « 60 000 flux de test, dont 60,7 % sont des attaques. »
+>
+> « **99,96 % des attaques sont détectées.** »
+>
+> « Quand le niveau est *Alerte*, l'alerte est justifiée dans
+> 99,99 % des cas. »
+>
+> « Le graphique de droite compare les niveaux d'alerte
+> à la nature réelle des flux. »
 
-### 5b. Où sont les erreurs, et pourquoi Offset est écarté
+### 5b. Matrice de confusion et erreurs
 
-![Erreurs et Offset](docs/captures/10_dashboard_erreurs_offset.png)
+![Erreurs](docs/captures/10_dashboard_erreurs_offset.png)
 
-**À dire :**
-- « Les **erreurs sont concentrées** : les fausses alarmes (FP) viennent toutes du trafic normal, et les attaques manquées (FN) sont presque toutes des **UDPFlood** (2 264 sur 2 265). **Les 7 autres types d'attaques sont détectés à 100 %**, sauf 1 flux HTTPFlood. »
-- « Pourquoi UDPFlood ? Une attaque UDPFlood envoie des paquets UDP ordinaires : sans le numéro de page, elle ressemble au trafic normal. »
-- « Le graphique de droite explique pourquoi nous avons retiré `Offset` : sa valeur médiane est de **20 millions** pour le trafic normal, 10 millions pour UDPFlood, 8 millions pour HTTPFlood, presque zéro pour les autres. Le numéro de page suffit à deviner le type d'attaque : c'est de la triche, donc on ne l'utilise pas. »
-- « En bas à droite : scikit-learn s'entraîne plus vite que Spark à cette taille (9,6 s contre 17,1 s). »
+> **À dire.**
+> « La matrice croise la classe réelle et la classe prédite. »
+>
+> « Seulement 16 attaques sur 36 426 ne sont pas détectées. »
+>
+> « Les alertes supplémentaires viennent du trafic normal de
+> type UDP, proche des attaques UDPFlood : le modèle les
+> classe *Suspect*, à confirmer. »
 
-### 5c. Voir la supervision en direct
+### 5c. Passage à l'échelle (Spark)
 
-![Tableau de bord complet](docs/captures/06_kibana_dashboard.png)
+![Échelle](docs/captures/11_dashboard_echelle.png)
 
-**À dire :** « En bas du tableau de bord, le panneau **Prédictions faites dans l'interface** se met à jour toutes les 10 secondes. »
+> **À dire.**
+> « Ces mesures viennent d'un autre PC, avec des données
+> dupliquées jusqu'à 39 millions de lignes. »
+>
+> « À 1 million de lignes, scikit-learn est plus rapide.
+> Dès 5 millions, Spark est plus rapide. »
+>
+> « À 39 millions, scikit-learn s'arrête faute de mémoire ;
+> Spark termine en 870 secondes avec une mémoire stable
+> d'environ 17 Go. C'est l'intérêt de Spark. »
+>
+> « Le graphique de droite montre la mémoire : celle de
+> scikit-learn croît avec les données, celle de Spark reste
+> plafonnée. »
 
-**Moment fort :** refaire une prédiction dans l'interface : la barre du bas augmente toute seule.
+### 5d. En direct
 
-**Chercher les erreurs** (liens directs, rien à taper) :
-- Attaques manquées : http://localhost:5601/app/discover#/view/nidd-s-manquees
-- Fausses alarmes : http://localhost:5601/app/discover#/view/nidd-s-fausses
+![Complet](docs/captures/06_kibana_dashboard.png)
 
-![Attaques manquées](docs/captures/07_kibana_manquees.png)
+- Refaire une prédiction dans l'interface.
+- Le panneau du bas augmente seul en moins de 10 secondes.
 
-**À dire :** « Je peux ouvrir la liste exacte des attaques manquées et voir leurs caractéristiques : c'est de là que partirait un analyste pour améliorer le modèle. »
+Recherches enregistrées (rien à taper) :
 
-## Étape 6 : Être honnête sur les limites (1 min), page « Modèle et Offset »
+- Attaques non détectées :
+  http://localhost:5601/app/discover#/view/nidd-s-manquees
+- Flux signalés à tort :
+  http://localhost:5601/app/discover#/view/nidd-s-fausses
 
-![Courbe Offset](docs/captures/08_offset_courbe.png)
+![Discover](docs/captures/07_kibana_manquees.png)
 
-**À dire :** « `Offset` est le numéro de page de l'enregistrement dans le fichier de capture : il trahit le type d'attaque. Un modèle qui l'utilise atteint 0,987 mais triche : en changeant seulement ce numéro, une vraie attaque passe de "certaine" à "normale". Nous l'avons retiré : le score baisse à 0,83, mais c'est le vrai niveau. »
+> **À dire.**
+> « Un analyste peut ouvrir la liste exacte de ces flux et
+> examiner leurs caractéristiques. »
 
-**Limites à reconnaître :** environ la moitié du trafic normal déclenche une fausse alerte ; certaines UDPFlood sont manquées.
+## 6. Modèle et résultats (1 min)
+
+Page **Modèle et résultats**.
+
+![Offset](docs/captures/08_offset_courbe.png)
+
+> **À dire.**
+> « `Offset` est la position de l'enregistrement dans le fichier
+> de capture, comme un numéro de page. Chaque attaque a été
+> capturée dans un fichier distinct : cette variable décrit la
+> collecte, pas le trafic. »
+>
+> « Les premiers notebooks l'utilisaient (F1 = 0,987). Le modèle
+> déployé l'écarte, pour que la décision repose uniquement sur
+> le trafic. La courbe montre qu'il n'en dépend pas. »
+>
+> « Le modèle déployé est scikit-learn. Spark sert à l'étude du
+> passage à l'échelle. »
 
 ## Questions probables
 
-- **Pourquoi pas Spark dans l'interface ?** Le modèle final est scikit-learn : à 300 000 lignes il est plus rapide (9,6 s contre 17,1 s). Spark montre le passage à l'échelle (semaine 3).
-- **Pourquoi autant de fausses alarmes ?** Sans `Offset`, certaines attaques ressemblent au trafic normal ; le modèle privilégie la détection.
-- **Et si Elasticsearch est arrêté ?** La détection marche toujours ; seuls l'historique et la surveillance sont indisponibles.
+**Quel modèle fait les prédictions ?**
+Le modèle scikit-learn (HistGradientBoosting). Aucun modèle
+Spark n'est servi.
+
+**Pourquoi utiliser Spark alors ?**
+Pour traiter des volumes que scikit-learn ne peut pas charger
+en mémoire (benchmark de l'étape 5c).
+
+**Et si Elasticsearch est arrêté ?**
+La détection fonctionne ; seule la supervision est absente.
+
+**À quoi sert le niveau « Suspect » ?**
+À signaler le trafic UDP qui ressemble à une attaque UDPFlood,
+sans affirmer à tort que c'en est une.
 
 ## Après la démo
 
 ```powershell
 .\elastic\arreter_elastic.ps1
 ```
+
 puis Ctrl+C dans la fenêtre de l'interface.
 
 ## Dépannage
 
-| Problème | Solution |
-|---|---|
-| Kibana « n'est pas prêt » | Attendre : environ 9 minutes au premier démarrage. |
-| Voyant rouge dans l'interface | Relancer `.\elastic\demarrer_elastic.ps1`. |
-| Tableau de bord vide | `python elastic\indexer.py` puis `python elastic\kibana_setup.py`. |
-| Streamlit demande « Email: » | Appuyer sur Entrée. |
+**Kibana « n'est pas prêt ».**
+Attendre : environ 9 minutes au démarrage.
+
+**Voyant rouge dans l'interface.**
+Relancer `.\elastic\demarrer_elastic.ps1`.
+
+**Tableau de bord vide.**
+```powershell
+.\venv\Scripts\python.exe elastic\indexer.py
+.\venv\Scripts\python.exe elastic\kibana_setup.py
+```
+
+**Streamlit demande « Email: ».**
+Appuyer sur Entrée.

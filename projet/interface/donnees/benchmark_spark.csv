@@ -1,0 +1,11 @@
+taille,lignes_millions,moteur,temps_entrainement_s,ram_max_go,f1,statut
+"01,0 M",1.0,scikit-learn,19,2.2,0.987,terminé
+"01,0 M",1.0,Spark,31,6.0,0.984,terminé
+"04,9 M",4.9,scikit-learn,158,8.6,0.986,terminé
+"04,9 M",4.9,Spark,121,12.9,0.984,terminé
+"09,7 M",9.7,scikit-learn,339,13.3,0.986,terminé
+"09,7 M",9.7,Spark,225,16.9,0.98,terminé
+"19,5 M",19.5,scikit-learn,754,23.5,0.986,terminé
+"19,5 M",19.5,Spark,404,16.4,0.981,terminé
+"38,9 M",38.9,scikit-learn,,23.6,,arrêté (manque de mémoire)
+"38,9 M",38.9,Spark,870,17.6,0.981,terminé
