@@ -32,7 +32,7 @@ permet de superviser l'ensemble.
 
 ![Accueil](docs/capture2/1.png)
 
-> **À dire.**
+> **Interprétation.**
 > « Voici la chaîne complète en six étapes : données,
 > apprentissage, données synthétiques, détection, stockage
 > Elasticsearch, supervision Kibana. »
@@ -50,7 +50,7 @@ Page **Analyser un flux**.
 
 ![Formulaire](docs/capture2/2.png)
 
-> **À dire.**
+> **Interprétation.**
 > « L'utilisateur part d'un exemple réel du jeu de test, ou
 > saisit lui-même les attributs : protocole, état, TTL, taille
 > des paquets, octets, débit… Les cases vides signifient
@@ -60,7 +60,7 @@ Page **Analyser un flux**.
 
 ![Normal](docs/capture2/3.png)
 
-> **À dire.**
+> **Interprétation.**
 > « Probabilité d'attaque de 5,2 % : verdict **NORMAL**.
 > L'étiquette réelle, en dessous, confirme : Benign. »
 
@@ -68,7 +68,7 @@ Page **Analyser un flux**.
 
 ![Suspect](docs/capture2/4.png)
 
-> **À dire.**
+> **Interprétation.**
 > « Ici le verdict est **SUSPECT** (61 %) : le modèle signale
 > du trafic UDP *à confirmer*. »
 >
@@ -85,7 +85,7 @@ Page **Analyser un fichier**.
 
 ![Page fichier](docs/capture2/5.png)
 
-> **À dire.**
+> **Interprétation.**
 > « On peut charger un fichier CSV au même format que le
 > dataset. Deux exemples sont proposés au téléchargement :
 > 180 flux synthétiques générés par le GAN, et 45 flux réels. »
@@ -97,7 +97,7 @@ Page **Analyser un fichier**.
 
 ![Résultat fichier](docs/capture2/6.png)
 
-> **À dire.**
+> **Interprétation.**
 > « 180 flux analysés : 66 alertes, 19 suspects, 53,9 % de
 > verdicts corrects. Les flux synthétiques sont moins bien
 > classés que les vrais : un classifieur les distingue des vrais
@@ -113,7 +113,7 @@ Page **Surveillance**.
 
 ![Surveillance](docs/capture2/7.png)
 
-> **À dire.**
+> **Interprétation.**
 > « Chaque prédiction faite à l'écran est enregistrée dans
 > Elasticsearch. Ce tableau est lu **directement dans
 > Elasticsearch**, pas dans l'interface. »
@@ -127,11 +127,32 @@ Page **Surveillance**.
 
 ## 5. Tableau de bord Kibana (4 min)
 
+### Les panneaux du tableau de bord
+
+Chaque panneau lit un index Elasticsearch (une table de données).
+
+| Panneau | Utilité | Résultat |
+|---|---|---|
+| Flux analysés | Taille du jeu de test | 60 000 flux |
+| Part de flux malveillants | Équilibre des classes | 60,7 % d'attaques |
+| Attaques détectées | Ne pas rater d'attaque (rappel) | 99,96 % |
+| Fiabilité des alertes | Alertes justifiées (niveau Alerte) | 99,99 % |
+| Flux par type d'attaque | Répartition des classes | Normal et UDPFlood dominent ; ICMPFlood : 57 flux |
+| Niveau d'alerte | Vérifier les trois niveaux | Alerte : attaques ; Normal : trafic normal ; Suspect : mélange |
+| Matrice de confusion | Croiser réalité et prédiction | 36 410 / 16 / 13 780 / 9 794 |
+| Erreurs par type | Localiser les erreurs | Fausses alarmes : trafic normal ; manquées : 16 UDPFlood |
+| Temps d'entraînement | Comparer scikit-learn et Spark | Spark plus rapide dès 5 M de lignes |
+| Mémoire maximale | Idem, côté mémoire | scikit-learn jusqu'à 23,6 Go ; Spark ≈ 17 Go |
+| Offset médian | Justifier le retrait de `Offset` | 19,7 M (normal) contre < 3 M (6 attaques) |
+| Protocoles par type | Caractériser le trafic | UDP majoritaire |
+| TTL et taille des paquets | Fidélité du GAN | TTL identique ; taille parfois plus faible |
+| Prédictions de l'interface | Supervision en direct | 0 au départ, +1 par prédiction |
+
 ### 5a. Résultats du modèle
 
 ![Résultats](docs/capture2/9.png)
 
-> **À dire.**
+> **Interprétation.**
 > « 60 000 flux de test, dont 60,7 % d'attaques. »
 >
 > « **99,96 % des attaques sont détectées.** Quand le niveau est
@@ -146,7 +167,7 @@ Page **Surveillance**.
 
 ![Matrice](docs/capture2/10.png)
 
-> **À dire.**
+> **Interprétation.**
 > « Lignes : la réalité. Colonnes : la prédiction. Plus la case
 > est foncée, plus elle contient de flux. »
 >
@@ -161,7 +182,7 @@ Page **Surveillance**.
 
 ![Benchmark](docs/capture2/11.png)
 
-> **À dire.**
+> **Interprétation.**
 > « Ces mesures viennent d'un autre PC, avec des données
 > dupliquées jusqu'à 39 millions de lignes. »
 >
@@ -178,7 +199,7 @@ Page **Surveillance**.
 
 ![Réel et synthétique](docs/capture2/12.png)
 
-> **À dire.**
+> **Interprétation.**
 > « Pour chaque type d'attaque : barre foncée = flux réels, barre
 > claire = flux du GAN. À gauche, le TTL est reproduit presque
 > à l'identique. À droite, la taille des paquets est parfois bien
@@ -189,7 +210,7 @@ Page **Surveillance**.
 
 ![Direct](docs/capture2/13.png)
 
-> **À dire.**
+> **Interprétation.**
 > « Ce panneau est alimenté par l'interface : 4 prédictions,
 > réparties par niveau (Suspect, Fichier, Normal). Il se met à
 > jour tout seul toutes les 10 secondes. »
@@ -208,7 +229,7 @@ Deux recherches enregistrées, sans rien à taper :
 
 ![Manquées](docs/capture2/14.png)
 
-> **À dire.**
+> **Interprétation.**
 > « Ce sont les 16 attaques non détectées. Toutes sont des
 > UDPFlood, avec une probabilité de 0,49 : **juste sous le
 > seuil de 0,5**. Elles étaient à la limite de l'alerte. »
@@ -217,7 +238,7 @@ Deux recherches enregistrées, sans rien à taper :
 
 ![Fausses alarmes](docs/capture2/15.png)
 
-> **À dire.**
+> **Interprétation.**
 > « Ce sont des flux normaux (Benign) classés *Suspect* : UDP,
 > TTL 63, petits paquets, avec une probabilité de 0,52 à 0,65.
 > Un analyste voit exactement quels flux demandent une
@@ -229,7 +250,7 @@ Page **Modèle et résultats**.
 
 ![Modèle](docs/capture2/8.png)
 
-> **À dire.**
+> **Interprétation.**
 > « Le modèle déployé : HistGradientBoosting (scikit-learn),
 > 9 classes, entraîné sur 1,1 million de flux, évalué sur 60 000
 > flux jamais vus. »
@@ -247,85 +268,6 @@ Page **Modèle et résultats**.
 >
 > « Le modèle déployé est scikit-learn. Spark sert à l'étude du
 > passage à l'échelle. »
-
-## Annexe : lire chaque visualisation Kibana
-
-Chaque panneau est un graphique construit sur un index
-Elasticsearch (une table de données).
-
-### Les quatre compteurs du haut
-
-**Flux analysés** (60 000).
-Nombre de lignes de l'index des prédictions : le jeu de test.
-
-**Part de flux malveillants** (60,7 %).
-Proportion de vraies attaques dans ces flux.
-
-**Attaques détectées** (99,96 %).
-Attaques signalées, rapportées à toutes les vraies attaques.
-C'est le rappel : 36 410 sur 36 426.
-
-**Fiabilité des alertes** (99,99 %).
-Parmi les flux au niveau *Alerte*, part qui sont vraiment
-des attaques.
-
-### Répartition des données
-
-**Flux par type d'attaque.**
-Barres par type, colorées selon la vraie nature (normal ou
-attaque). Montre que le jeu est déséquilibré : beaucoup de
-trafic normal et de UDPFlood, très peu d'ICMPFlood.
-
-**Protocoles par type d'attaque.**
-Quel protocole (UDP, TCP, ICMP…) utilise chaque type de flux.
-
-### Qualité du modèle
-
-**Niveau d'alerte selon la nature réelle.**
-Trois barres : Suspect, Alerte, Normal. Les couleurs donnent
-la vraie nature. *Alerte* ne contient presque que des
-attaques ; *Normal* ne contient que du trafic normal ;
-*Suspect* mélange les deux (UDP à confirmer).
-
-**Matrice de confusion.**
-Lignes = réalité, colonnes = prédiction. Plus la case est
-foncée, plus elle contient de flux (la couleur ne dit pas
-« bon » ou « mauvais »).
-Cases utiles : 36 410 attaques détectées, 16 manquées,
-13 780 trafic normal signalé, 9 794 normal reconnu.
-
-**Erreurs par type d'attaque.**
-Ne montre que les flux mal classés. FP : trafic normal signalé
-à tort ; FN : attaque manquée. Les erreurs viennent presque
-toutes du trafic normal de type UDP.
-
-### Passage à l'échelle
-
-**Temps d'entraînement** et **Mémoire maximale.**
-Comparaison scikit-learn / Spark de 1 à 39 millions de lignes
-(mesures faites sur un autre PC). Lire : à 1 million,
-scikit-learn est plus rapide ; à partir de 5 millions, Spark
-l'est ; à 39 millions, scikit-learn n'a pas de barre (arrêté
-faute de mémoire) alors que Spark termine.
-
-### Données et sélection de variables
-
-**Offset médian par type d'attaque.**
-Valeur médiane de la position dans le fichier de capture.
-Elle diffère fortement d'un type à l'autre : c'est pourquoi
-cette variable est écartée du modèle.
-
-**TTL de la source** et **Taille moyenne des paquets.**
-Compare, par type d'attaque, les flux réels et les flux
-générés par le GAN. Des barres de même hauteur indiquent un
-GAN fidèle sur cette variable.
-
-### Supervision en direct
-
-**Prédictions faites dans l'interface.**
-Un compteur et un graphique par niveau, alimentés par
-l'interface Streamlit. Mise à jour toutes les 10 secondes.
-Le compteur affiche 0 tant qu'aucune prédiction n'a été faite.
 
 ## Annexe : les scripts PowerShell
 
