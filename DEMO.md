@@ -42,7 +42,11 @@ Montrer l'aperçu Kibana intégré, ou le bouton « Ouvrir le tableau de bord Ki
 - Haut : flux analysés, part de flux malveillants, exactitude, attaques détectées.
 - Types d'attaques, matrice de confusion, erreurs par type (FN = attaque manquée, FP = fausse alarme).
 - En bas : « Prédictions faites dans l'interface » : refaire une prédiction dans l'interface et voir la barre monter sans rien recharger (≤ 10 s).
-- Menu ☰ → **Discover** → ouvrir la recherche enregistrée **« Attaques manquées (faux négatifs) »** (ou **« Fausses alarmes »**). Aucune requête à taper.
+- Recherches enregistrées (aucune requête à taper), à ouvrir par lien direct :
+  - Attaques manquées : http://localhost:5601/app/discover#/view/nidd-s-manquees
+  - Fausses alarmes : http://localhost:5601/app/discover#/view/nidd-s-fausses
+  - Historique de l'interface : http://localhost:5601/app/discover#/view/nidd-s-interface
+  - Sinon, dans Discover (vue « Prédictions du modèle (test) »), taper seulement `resultat : "FN"` (ou `"FP"`), sans préfixe.
 
 ### 6. Modèle et Offset (1 min)
 Page **Modèle et Offset** : expliquer le piège `Offset` (le numéro de page du fichier de capture), montrer la courbe : l'ancien modèle bascule de « attaque » à « normal » en changeant seulement ce numéro, le modèle officiel ne bouge pas. Conclure sur le prix de l'honnêteté : F1 0,987 → 0,831.
