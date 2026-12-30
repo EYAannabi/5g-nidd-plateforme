@@ -144,12 +144,43 @@ Kibana  (tableau de bord)
 Elasticsearch et Kibana sont facultatifs pour la détection : sans
 eux, l'interface fonctionne, seule la supervision est absente.
 
-## 7. Mise en place d'Elasticsearch et Kibana
+## 7. Mise en œuvre pas à pas
 
 Windows 11, sans Docker, sans droits administrateur.
 Prévoir 8 Go de RAM libres et 3 Go de disque.
 
-**Vocabulaire**
+### 7.1 Récupérer le projet
+
+```powershell
+git clone https://github.com/EYAannabi/5g-nidd-plateforme.git
+cd 5g-nidd-plateforme\projet
+```
+
+### 7.2 Installer Python et les dépendances
+
+Python 3.14 est requis.
+
+```powershell
+python -m venv venv
+.\venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+### 7.3 Lancer l'interface seule (2 minutes)
+
+Le modèle est déjà dans le dépôt : aucun entraînement
+n'est nécessaire.
+
+```powershell
+cd interface
+..\venv\Scripts\streamlit.exe run app.py
+```
+
+Ouvrir http://localhost:8501. La détection fonctionne ;
+la page « Surveillance » demande l'étape suivante.
+
+### 7.4 Ajouter Elasticsearch et Kibana
+
+**Vocabulaire.**
 
 | Terme | Équivalent |
 |---|---|
@@ -160,45 +191,84 @@ Prévoir 8 Go de RAM libres et 3 Go de disque.
 | Dashboard | Une page de graphiques |
 | Discover | Explorateur de lignes |
 
-**Étapes**
+**Installation** (une seule fois, 10 à 20 minutes).
+Depuis le dossier `projet` :
 
-1. Installer les dépendances Python :
-   ```powershell
-   cd projet
-   python -m venv venv
-   .\venv\Scripts\python.exe -m pip install -r requirements.txt
-   ```
-2. Installer Elasticsearch et Kibana 9.5.9 (une seule fois,
-   10 à 20 minutes) :
-   ```powershell
-   .\elastic\installer_elastic.ps1
-   ```
-   Le script télécharge, vérifie l'empreinte SHA-512, extrait
-   dans `C:\elastic` et applique `elastic/config/`
-   (nœud unique, sécurité désactivée, 1 Go de mémoire).
-3. Démarrer (environ 9 minutes) :
-   ```powershell
-   .\elastic\demarrer_elastic.ps1
-   ```
-4. Charger les données dans Elasticsearch :
-   ```powershell
-   .\venv\Scripts\python.exe elastic\indexer.py
-   ```
-5. Créer le tableau de bord dans Kibana :
-   ```powershell
-   .\venv\Scripts\python.exe elastic\kibana_setup.py
-   ```
-6. Ouvrir http://localhost:5601 puis le tableau de bord
-   « Détection d'intrusions 5G-NIDD ».
-
-Tout en une commande : `.\lancer_plateforme.ps1`.
-Pour arrêter : `.\elastic\arreter_elastic.ps1`.
-
-L'interface seule :
 ```powershell
-cd projet\interface
-..\venv\Scripts\streamlit.exe run app.py
+.\elastic\installer_elastic.ps1
 ```
+
+Le script télécharge Elasticsearch et Kibana 9.5.9, vérifie
+l'empreinte SHA-512, extrait dans `C:\elastic` et applique
+`elastic/config/` (nœud unique, sécurité désactivée,
+1 Go de mémoire).
+
+**Démarrage** (environ 9 minutes) :
+
+```powershell
+.\elastic\demarrer_elastic.ps1
+```
+
+**Chargement des données** :
+
+```powershell
+.\venv\Scripts\python.exe elastic\indexer.py
+.\venv\Scripts\python.exe elastic\kibana_setup.py
+```
+
+Le premier script remplit les index ; le second crée le
+tableau de bord.
+
+**Utilisation.**
+
+- Kibana : http://localhost:5601, tableau de bord
+  « Détection d'intrusions 5G-NIDD ».
+- Interface : relancer la commande de l'étape 7.3 ; chaque
+  prédiction apparaît dans Kibana en moins de 10 secondes.
+
+**Arrêt** : `.\elastic\arreter_elastic.ps1`.
+
+### 7.5 Tout lancer en une commande
+
+Une fois l'installation faite (7.2 et 7.4) :
+
+```powershell
+.\lancer_plateforme.ps1
+```
+
+### 7.6 Vérifier l'installation
+
+```powershell
+cd interface
+..\venv\Scripts\python.exe test_app.py
+```
+
+Le test affiche les cinq pages, compare 27 prédictions de
+l'interface au modèle appelé directement, et analyse un
+fichier de 45 flux.
+
+### 7.7 Rejouer l'entraînement (facultatif)
+
+Nécessite `Combined.csv` à côté du README.
+
+- Notebooks : `projet_bigdata.ipynb` (scikit-learn),
+  `projet_spark.ipynb` (Spark).
+- Modèle déployé (environ 2 minutes) :
+  ```powershell
+  .\venv\Scripts\python.exe entrainer_modele_final.py
+  ```
+- Données synthétiques : `generation_gan.ipynb`, dans un
+  environnement séparé (CTGAN), kernel « Python (venv_gan) ».
+
+### 7.8 Conteneur (facultatif)
+
+```powershell
+docker build -t nidd-interface interface
+docker run -p 8501:8501 nidd-interface
+```
+
+Le Dockerfile n'a pas pu être testé : Docker n'est pas
+installé sur le PC de développement.
 
 ## 8. Limites et perspectives
 
