@@ -325,7 +325,7 @@ projet/
   interface/             application, modèle, tests
   elastic/               installation, indexation, Kibana
 DEMO.md                  déroulé de la démonstration
-docs/captures/           captures d'écran
+docs/capture2/           captures d'écran
 ```
 
 Test de l'interface :

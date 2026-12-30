@@ -277,11 +277,12 @@ elif page == "Surveillance":
             nb = es_requete("/nidd-interface/_count")["count"]
             tot = es_requete("/nidd-predictions/_count")["count"]
             r = es_requete("/nidd-interface/_search", {"size": 15, "sort": [{"@timestamp": "desc"}]})
-            agg = es_requete("/nidd-interface/_search", {"size": 0, "aggs": {"p": {"terms": {"field": "prediction"}}}})
+            agg = es_requete("/nidd-interface/_search", {"size": 0, "aggs": {
+                "p": {"terms": {"field": "prediction"}}, "f": {"sum": {"field": "n_malveillants"}}}})
             c = st.columns(3)
             c[0].metric("Prédictions faites ici", nb)
-            c[1].metric("Flux malveillants détectés",
-                        next((b["doc_count"] for b in agg["aggregations"]["p"]["buckets"] if b["key"] == "Malicious"), 0))
+            seuls = next((b["doc_count"] for b in agg["aggregations"]["p"]["buckets"] if b["key"] == "Malicious"), 0)
+            c[1].metric("Flux malveillants détectés", int(seuls + agg["aggregations"]["f"]["value"]))
             c[2].metric("Flux de test indexés", f"{tot:,}")
             st.subheader("Dernières prédictions (lues dans Elasticsearch)")
             lignes = [h["_source"] for h in r["hits"]["hits"]]

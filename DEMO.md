@@ -12,7 +12,7 @@ permet de superviser l'ensemble.
 3. Analyser un fichier
 4. Surveillance
 5. Tableau de bord Kibana
-6. Modèle et passage à l'échelle
+6. Modèle et résultats
 
 ## Préparation (15 minutes avant)
 
@@ -30,155 +30,220 @@ permet de superviser l'ensemble.
 
 ## 1. Accueil (1 min)
 
-![Accueil](docs/captures/01_accueil.png)
+![Accueil](docs/capture2/1.png)
 
 > **À dire.**
-> « Voici la chaîne complète : données, apprentissage,
-> interface, stockage Elasticsearch, supervision Kibana. »
+> « Voici la chaîne complète en six étapes : données,
+> apprentissage, données synthétiques, détection, stockage
+> Elasticsearch, supervision Kibana. »
 >
-> « Les deux voyants verts indiquent que les services
-> tournent. »
+> « Les deux voyants verts, à gauche, indiquent qu'Elasticsearch
+> et Kibana tournent. »
 >
-> « Le modèle détecte 99,96 % des attaques du jeu de test. »
+> « Quatre chiffres : F1 de 0,84, 99,96 % des attaques
+> détectées, 99,99 % de fiabilité des alertes, sur 60 000 flux
+> de test. »
 
-## 2. Analyser un flux (2 min)
+## 2. Analyser un flux (3 min)
 
 Page **Analyser un flux**.
 
-**Cas 1.** Exemple **HTTPFlood n°1**, bouton **Prédire**.
-
-![Alerte](docs/captures/02_flux_alerte.png)
+![Formulaire](docs/capture2/2.png)
 
 > **À dire.**
-> « Niveau Alerte : probabilité d'attaque de 97 %.
-> Le modèle donne aussi le type : HTTPFlood. »
+> « L'utilisateur part d'un exemple réel du jeu de test, ou
+> saisit lui-même les attributs : protocole, état, TTL, taille
+> des paquets, octets, débit… Les cases vides signifient
+> *non mesuré*. Le bouton **Prédire** lance le modèle. »
 
-**Cas 2.** Exemple **Benign n°2**, bouton **Prédire**.
+**Cas 1 : un flux normal.**
 
-![Normal](docs/captures/03_flux_normal.png)
+![Normal](docs/capture2/3.png)
 
 > **À dire.**
-> « Flux normal : probabilité d'attaque de 5 %. »
+> « Probabilité d'attaque de 5,2 % : verdict **NORMAL**.
+> L'étiquette réelle, en dessous, confirme : Benign. »
+
+**Cas 2 : trafic UDP à confirmer.**
+
+![Suspect](docs/capture2/4.png)
+
+> **À dire.**
+> « Ici le verdict est **SUSPECT** (61 %) : le modèle signale
+> du trafic UDP *à confirmer*. »
 >
-> « On peut aussi modifier les valeurs (par exemple `sTtl`)
-> et relancer. »
-
-**Cas 3.** Exemple **UDPFlood n°1**, bouton **Prédire**.
-
-> **À dire.**
-> « Niveau Suspect : le trafic UDP est signalé *à confirmer*.
-> Certaines attaques UDPFlood ressemblent à du trafic UDP
-> normal ; le modèle le dit plutôt que de trancher à tort. »
+> « Regardez les valeurs : TTL 63, paquets de 42 octets,
+> 42 octets envoyés. Ce sont **exactement les mêmes valeurs**
+> que le flux normal montré à l'écran précédent, alors que
+> celui-ci est une vraie attaque UDPFlood. Aucune variable ne
+> les distingue : le modèle ne tranche pas, il demande une
+> vérification. »
 
 ## 3. Analyser un fichier (2 min)
 
 Page **Analyser un fichier**.
-Télécharger « 45 flux réels », puis le charger.
 
-![Fichier](docs/captures/04_fichier_resultats.png)
+![Page fichier](docs/capture2/5.png)
 
 > **À dire.**
-> « 45 flux analysés d'un coup : 35 alertes, 7 suspects,
-> et 95,6 % de verdicts corrects. »
+> « On peut charger un fichier CSV au même format que le
+> dataset. Deux exemples sont proposés au téléchargement :
+> 180 flux synthétiques générés par le GAN, et 45 flux réels. »
+
+**Fichier de 45 flux réels** : 45 analysés, 35 alertes, 7 suspects,
+95,6 % de verdicts corrects.
+
+**Fichier de 180 flux synthétiques :**
+
+![Résultat fichier](docs/capture2/6.png)
+
+> **À dire.**
+> « 180 flux analysés : 66 alertes, 19 suspects, 53,9 % de
+> verdicts corrects. Les flux synthétiques sont moins bien
+> classés que les vrais : un classifieur les distingue des vrais
+> flux sans difficulté. Ils servent à tester la plateforme,
+> pas à remplacer des données réelles. »
 >
-> « Le graphique donne les types d'attaques détectés.
-> Le fichier de résultats se télécharge. »
+> « Le graphique donne les types d'attaques détectés. Les
+> résultats se téléchargent. »
 
 ## 4. Surveillance (1 min)
 
 Page **Surveillance**.
 
-![Surveillance](docs/captures/05_surveillance.png)
+![Surveillance](docs/capture2/7.png)
 
 > **À dire.**
-> « Les prédictions précédentes ont été enregistrées dans
-> Elasticsearch. Ce tableau est lu directement depuis
-> Elasticsearch, pas depuis l'interface. »
+> « Chaque prédiction faite à l'écran est enregistrée dans
+> Elasticsearch. Ce tableau est lu **directement dans
+> Elasticsearch**, pas dans l'interface. »
+>
+> « On retrouve nos essais : le fichier (180 flux), un flux
+> normal, deux flux suspects, avec leur probabilité, leur type
+> et leur niveau. »
+>
+> « En bas, le tableau de bord Kibana est intégré à la page et
+> se rafraîchit toutes les 10 secondes. »
 
 ## 5. Tableau de bord Kibana (4 min)
 
 ### 5a. Résultats du modèle
 
-![Résultats](docs/captures/09_dashboard_resultats.png)
+![Résultats](docs/capture2/9.png)
 
-> **À dire, de gauche à droite.**
-> « 60 000 flux de test, dont 60,7 % sont des attaques. »
+> **À dire.**
+> « 60 000 flux de test, dont 60,7 % d'attaques. »
 >
-> « **99,96 % des attaques sont détectées.** »
+> « **99,96 % des attaques sont détectées.** Quand le niveau est
+> *Alerte*, l'alerte est justifiée dans 99,99 % des cas. »
 >
-> « Quand le niveau est *Alerte*, l'alerte est justifiée dans
-> 99,99 % des cas. »
->
-> « Le graphique de droite compare les niveaux d'alerte
-> à la nature réelle des flux. »
+> « À gauche : beaucoup de trafic normal et de UDPFlood, très
+> peu d'ICMPFlood. À droite : les trois niveaux. *Alerte* ne
+> contient que des attaques, *Normal* que du trafic normal,
+> *Suspect* mélange les deux. »
 
 ### 5b. Matrice de confusion et erreurs
 
-![Erreurs](docs/captures/10_dashboard_erreurs_offset.png)
+![Matrice](docs/capture2/10.png)
 
 > **À dire.**
-> « La matrice croise la classe réelle et la classe prédite. »
+> « Lignes : la réalité. Colonnes : la prédiction. Plus la case
+> est foncée, plus elle contient de flux. »
 >
-> « Seulement 16 attaques sur 36 426 ne sont pas détectées. »
+> « 36 410 attaques détectées, **16 manquées** seulement.
+> 9 794 flux normaux reconnus, 13 780 flux normaux signalés. »
 >
-> « Les alertes supplémentaires viennent du trafic normal de
-> type UDP, proche des attaques UDPFlood : le modèle les
-> classe *Suspect*, à confirmer. »
+> « Ces 13 780 flux sont du trafic UDP qui ressemble à
+> UDPFlood : ils sont classés *Suspect*, à confirmer. À droite,
+> les erreurs viennent presque toutes du trafic normal. »
 
 ### 5c. Passage à l'échelle (Spark)
 
-![Échelle](docs/captures/11_dashboard_echelle.png)
+![Benchmark](docs/capture2/11.png)
 
 > **À dire.**
 > « Ces mesures viennent d'un autre PC, avec des données
 > dupliquées jusqu'à 39 millions de lignes. »
 >
-> « À 1 million de lignes, scikit-learn est plus rapide.
-> Dès 5 millions, Spark est plus rapide. »
+> « À 1 million de lignes, scikit-learn est plus rapide. À partir
+> de 5 millions, Spark l'est. À 39 millions, scikit-learn n'a plus
+> de barre : il a été arrêté faute de mémoire. Spark termine en
+> 870 secondes. »
 >
-> « À 39 millions, scikit-learn s'arrête faute de mémoire ;
-> Spark termine en 870 secondes avec une mémoire stable
-> d'environ 17 Go. C'est l'intérêt de Spark. »
->
-> « Le graphique de droite montre la mémoire : celle de
-> scikit-learn croît avec les données, celle de Spark reste
-> plafonnée. »
+> « À droite : la mémoire de scikit-learn croît avec les données
+> (jusqu'à 23,6 Go) alors que celle de Spark reste autour de
+> 17 Go. C'est l'intérêt de Spark. »
 
-### 5d. En direct
+### 5d. Flux réels et flux synthétiques
 
-![Complet](docs/captures/06_kibana_dashboard.png)
-
-- Refaire une prédiction dans l'interface.
-- Le panneau du bas augmente seul en moins de 10 secondes.
-
-Recherches enregistrées (rien à taper) :
-
-- Attaques non détectées :
-  http://localhost:5601/app/discover#/view/nidd-s-manquees
-- Flux signalés à tort :
-  http://localhost:5601/app/discover#/view/nidd-s-fausses
-
-![Discover](docs/captures/07_kibana_manquees.png)
+![Réel et synthétique](docs/capture2/12.png)
 
 > **À dire.**
-> « Un analyste peut ouvrir la liste exacte de ces flux et
-> examiner leurs caractéristiques. »
+> « Pour chaque type d'attaque : barre foncée = flux réels, barre
+> claire = flux du GAN. À gauche, le TTL est reproduit presque
+> à l'identique. À droite, la taille des paquets est parfois bien
+> plus faible dans les données synthétiques (par exemple
+> 74 octets contre 42) : le GAN est imparfait. »
+
+### 5e. Supervision en direct
+
+![Direct](docs/capture2/13.png)
+
+> **À dire.**
+> « Ce panneau est alimenté par l'interface : 4 prédictions,
+> réparties par niveau (Suspect, Fichier, Normal). Il se met à
+> jour tout seul toutes les 10 secondes. »
+
+Moment fort : refaire une prédiction dans l'interface et
+regarder le compteur augmenter sans rien recharger.
+
+### 5f. Explorer les erreurs (Discover)
+
+Deux recherches enregistrées, sans rien à taper :
+
+- http://localhost:5601/app/discover#/view/nidd-s-manquees
+- http://localhost:5601/app/discover#/view/nidd-s-fausses
+
+**Attaques manquées : 16 flux.**
+
+![Manquées](docs/capture2/14.png)
+
+> **À dire.**
+> « Ce sont les 16 attaques non détectées. Toutes sont des
+> UDPFlood, avec une probabilité de 0,49 : **juste sous le
+> seuil de 0,5**. Elles étaient à la limite de l'alerte. »
+
+**Fausses alarmes : 13 780 flux.**
+
+![Fausses alarmes](docs/capture2/15.png)
+
+> **À dire.**
+> « Ce sont des flux normaux (Benign) classés *Suspect* : UDP,
+> TTL 63, petits paquets, avec une probabilité de 0,52 à 0,65.
+> Un analyste voit exactement quels flux demandent une
+> vérification. »
 
 ## 6. Modèle et résultats (1 min)
 
 Page **Modèle et résultats**.
 
-![Offset](docs/captures/08_offset_courbe.png)
+![Modèle](docs/capture2/8.png)
 
 > **À dire.**
-> « `Offset` est la position de l'enregistrement dans le fichier
-> de capture, comme un numéro de page. Chaque attaque a été
-> capturée dans un fichier distinct : cette variable décrit la
-> collecte, pas le trafic. »
+> « Le modèle déployé : HistGradientBoosting (scikit-learn),
+> 9 classes, entraîné sur 1,1 million de flux, évalué sur 60 000
+> flux jamais vus. »
 >
-> « Les premiers notebooks l'utilisaient (F1 = 0,987). Le modèle
-> déployé l'écarte, pour que la décision repose uniquement sur
-> le trafic. La courbe montre qu'il n'en dépend pas. »
+> « `Offset` est la position de l'enregistrement dans le
+> fichier de capture, comme un numéro de page. Chaque attaque a
+> été capturée dans un fichier distinct : cette variable décrit
+> la collecte, pas le trafic. »
+>
+> « Le tableau montre la valeur médiane : 19,7 millions pour le
+> trafic normal, 10,2 pour UDPFlood, 8,3 pour HTTPFlood, moins
+> de 3 pour les autres. Les premiers notebooks l'utilisaient
+> (F1 = 0,987) ; le modèle déployé l'écarte pour que la
+> décision repose uniquement sur le trafic. »
 >
 > « Le modèle déployé est scikit-learn. Spark sert à l'étude du
 > passage à l'échelle. »
@@ -258,9 +323,9 @@ GAN fidèle sur cette variable.
 ### Supervision en direct
 
 **Prédictions faites dans l'interface.**
-Un compteur et un graphique alimentés par l'interface
-Streamlit. Se mettent à jour toutes les 10 secondes. Vides
-tant qu'aucune prédiction n'a été faite.
+Un compteur et un graphique par niveau, alimentés par
+l'interface Streamlit. Mise à jour toutes les 10 secondes.
+Le compteur affiche 0 tant qu'aucune prédiction n'a été faite.
 
 ## Annexe : les scripts PowerShell
 
