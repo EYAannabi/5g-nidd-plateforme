@@ -54,19 +54,44 @@ Télécharger « 45 flux réels », puis le charger.
 
 **À dire :** « Chaque prédiction des étapes 2 et 3 a été enregistrée dans Elasticsearch. Ce tableau est lu directement depuis Elasticsearch, pas depuis l'interface. »
 
-## Étape 5 : Superviser (2 min), Kibana
+## Étape 5 : Superviser (3 min), Kibana
 
-![Tableau de bord Kibana](docs/captures/06_kibana_dashboard.png)
+### 5a. Les résultats du modèle (haut du tableau de bord)
 
-**À dire :** « En haut : les chiffres clés (60 000 flux de test, 94 % d'attaques détectées). Au milieu : la matrice de confusion et les erreurs par type d'attaque. En bas : les prédictions faites dans l'interface. »
+![Résultats du modèle](docs/captures/09_dashboard_resultats.png)
 
-**Moment fort :** refaire une prédiction dans l'interface : la barre du bas augmente toute seule en moins de 10 secondes.
+**À dire, de gauche à droite :**
+- « **60 000 flux** de test, dont **60,7 %** sont de vraies attaques. »
+- « **93,8 % des attaques sont détectées** : c'est le chiffre le plus important pour un système de sécurité. »
+- « L'exactitude globale est de **76,8 %** : elle est plus basse parce que le modèle se trompe beaucoup sur le trafic normal. »
+- « La **matrice de confusion** résume tout : 34 161 attaques bien détectées, 11 927 flux normaux bien reconnus, **2 265 attaques manquées** et **11 647 fausses alarmes**. Le modèle préfère se tromper dans le sens de la prudence. »
+- « Le graphique de gauche montre les classes : beaucoup de trafic normal et de UDPFlood, très peu d'ICMPFlood. »
+
+### 5b. Où sont les erreurs, et pourquoi Offset est écarté
+
+![Erreurs et Offset](docs/captures/10_dashboard_erreurs_offset.png)
+
+**À dire :**
+- « Les **erreurs sont concentrées** : les fausses alarmes (FP) viennent toutes du trafic normal, et les attaques manquées (FN) sont presque toutes des **UDPFlood** (2 264 sur 2 265). **Les 7 autres types d'attaques sont détectés à 100 %**, sauf 1 flux HTTPFlood. »
+- « Pourquoi UDPFlood ? Une attaque UDPFlood envoie des paquets UDP ordinaires : sans le numéro de page, elle ressemble au trafic normal. »
+- « Le graphique de droite explique pourquoi nous avons retiré `Offset` : sa valeur médiane est de **20 millions** pour le trafic normal, 10 millions pour UDPFlood, 8 millions pour HTTPFlood, presque zéro pour les autres. Le numéro de page suffit à deviner le type d'attaque : c'est de la triche, donc on ne l'utilise pas. »
+- « En bas à droite : scikit-learn s'entraîne plus vite que Spark à cette taille (9,6 s contre 17,1 s). »
+
+### 5c. Voir la supervision en direct
+
+![Tableau de bord complet](docs/captures/06_kibana_dashboard.png)
+
+**À dire :** « En bas du tableau de bord, le panneau **Prédictions faites dans l'interface** se met à jour toutes les 10 secondes. »
+
+**Moment fort :** refaire une prédiction dans l'interface : la barre du bas augmente toute seule.
 
 **Chercher les erreurs** (liens directs, rien à taper) :
 - Attaques manquées : http://localhost:5601/app/discover#/view/nidd-s-manquees
 - Fausses alarmes : http://localhost:5601/app/discover#/view/nidd-s-fausses
 
 ![Attaques manquées](docs/captures/07_kibana_manquees.png)
+
+**À dire :** « Je peux ouvrir la liste exacte des attaques manquées et voir leurs caractéristiques : c'est de là que partirait un analyste pour améliorer le modèle. »
 
 ## Étape 6 : Être honnête sur les limites (1 min), page « Modèle et Offset »
 
