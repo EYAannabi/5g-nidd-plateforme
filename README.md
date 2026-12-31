@@ -191,6 +191,37 @@ la page « Surveillance » demande l'étape suivante.
 | Dashboard | Une page de graphiques |
 | Discover | Explorateur de lignes |
 
+**Fonctionnement sous Windows (sans Docker).**
+
+- Elasticsearch et Kibana sont distribués en archives
+  `.zip` pour Windows. On les extrait dans un dossier
+  (`C:\elastic`) : il n'y a rien à « installer » au sens
+  habituel, ni droits administrateur, ni machine virtuelle.
+- Chaque archive contient son propre environnement
+  d'exécution : un JDK Java pour Elasticsearch, Node.js
+  pour Kibana.
+- Une fois lancés, ce sont de simples programmes Windows
+  (`java.exe` et `node.exe`), visibles dans le Gestionnaire
+  des tâches. Ils s'arrêtent à la fermeture de la session
+  ou avec `arreter_elastic.ps1`.
+- Ils communiquent par le réseau local (HTTP) :
+
+| Programme | Adresse | Rôle |
+|---|---|---|
+| Elasticsearch | `127.0.0.1:9200` | Base de données |
+| Kibana | `127.0.0.1:5601` | Page web |
+| Interface | `localhost:8501` | Application |
+
+- Kibana lit les données en interrogeant Elasticsearch.
+  L'interface et les scripts Python y écrivent par HTTP.
+- Les données sont conservées dans le sous-dossier `data`
+  d'Elasticsearch : elles survivent à un redémarrage.
+- Adresses limitées à `127.0.0.1` : rien n'est accessible
+  depuis un autre ordinateur (la sécurité d'Elasticsearch est
+  désactivée, acceptable pour une démonstration locale).
+- Docker ferait la même chose dans un conteneur ; ici les
+  programmes tournent directement sur Windows.
+
 **Installation** (une seule fois, 10 à 20 minutes).
 Depuis le dossier `projet` :
 
